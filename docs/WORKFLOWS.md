@@ -1,75 +1,91 @@
 # Workflows & User Guide
 
-## 1. Start the studio
+## 1. Prepare the environment
+Install Python 3.10+ and Java 8+; ensure `java` is on PATH. ADB is optional. Windows ADB binaries are bundled; other platforms should install Android Platform Tools separately.
 
-### Windows
+## 2. Install and launch
 
-1. Install Python 3.9+ and Java 8+.
-2. Open the repository folder.
-3. Run `run.bat`, or execute:
+**Windows**
+```powershell
+python run.py
+```
+Or run `run.bat`.
 
-   ```powershell
-   python run.py
-   ```
-
-### macOS / Linux
-
+**Linux / macOS**
 ```bash
 chmod +x run.sh
 ./run.sh
 ```
 
-The default local address is `http://127.0.0.1:8765`. Use `python run.py --port 9000 --no-browser` to select a port and prevent automatic browser launch.
+**Manual dependency setup**
+```bash
+python -m pip install -r requirements.txt
+python run.py
+```
 
-## 2. Import and inspect an APK
+The default address is `http://127.0.0.1:8765`. To select a port and suppress browser launch:
+```bash
+python run.py --port 9000 --no-browser
+```
+Keep the default localhost binding unless the deployment has been independently secured. See [Security](../SECURITY.md).
 
-1. Use an APK that you own or have explicit permission to assess.
-2. Select **Browse APK** or drag the APK into the import area.
-3. Allow the local service to decode the package with apktool.
-4. Review the app metadata and decoded project tree.
-5. Use the project checks to review the manifest, resources and decoded content.
+## 3. Import an APK
+1. Use an APK you own or are authorized to inspect.
+2. Select **Browse APK**, drag it into the import area, or use the local path option.
+3. Wait for preflight and apktool decoding.
+4. Review package metadata and the decoded project tree.
+5. Keep an untouched original APK outside the working project.
 
-## 3. Work with the decoded project
+## 4. Inspect and edit
+- Browse the decoded project tree and review the manifest, resources, and supported text files.
+- Use the editor to inspect and make deliberate changes.
+- Run available checks and review diagnostics.
+- Agent assistance can explain project structure and perform supported project operations. Model output is not authoritative; inspect resulting files before proceeding.
 
-- Browse folders in the project tree.
-- Open supported text files in the editor.
-- Review edits before saving.
-- Use the activity panel to follow long-running operations.
-- Keep an untouched copy of the original APK outside the working project.
+## 5. Configure an AI provider
+1. Open **Settings**.
+2. Select a listed provider or add a compatible endpoint.
+3. Enter your own API key and model name where required.
+4. Test the connection and save.
 
-## 4. Configure an AI provider
+Provider credentials are stored under `data/`. Remote providers may receive prompts and project excerpts. Do not send private or proprietary content without authorization and review of the provider's data policy.
 
-1. Open Settings.
-2. Select a supported provider or configure a compatible endpoint.
-3. Enter your own API key and model details.
-4. Test the connection before saving.
-5. Avoid sending secrets, personal data or third-party proprietary content to an AI endpoint unless you have permission and understand its data policy.
+## 6. Rebuild and sign
+1. Review intended project changes.
+2. Run available project checks and resolve issues where possible.
+3. Configure a signing identity you control.
+4. Start the rebuild/signing workflow.
+5. Review logs and generated output.
+6. Test separately in a controlled environment before distribution.
 
-Provider credentials are intentionally absent from the public repository. Local settings are stored under `data/`; protect that folder like any other file containing credentials.
+A successful build does not guarantee correct behavior on every device.
 
-## 5. Rebuild and sign
+## 7. Optional ADB workflow
+1. Install Platform Tools if ADB is unavailable.
+2. Connect a device you own or are authorized to administer.
+3. Enable USB debugging only when required.
+4. Approve the computer's authorization prompt.
+5. Confirm the device is visible to ADB.
+6. Use the Phone integration only for authorized package inspection/retrieval.
+7. Disable USB debugging when finished if not routinely needed.
 
-1. Review every project change.
-2. Run the available project checks.
-3. Configure a signing identity that you control.
-4. Rebuild the APK and inspect the output/logs.
-5. Test the resulting package in a controlled environment before considering distribution.
+## 8. Troubleshooting
 
-A successful build does not guarantee that an APK will behave correctly on every device or Android version.
-
-## 6. Optional Android device support
-
-The Phone feature uses ADB. Connect only a device you own or are authorized to administer, enable USB debugging only when needed, and approve the computer on the device. Disable USB debugging when finished if you do not routinely use it.
-
-## Troubleshooting
-
-| Symptom | What to check |
+| Symptom | Checks |
 |---|---|
 | Python import error | Run `python -m pip install -r requirements.txt`. |
-| Java or apktool error | Confirm `java -version` works and that the bundled JAR is present. |
-| Port is busy | Choose another port with `python run.py --port 9000`. |
-| AI provider fails | Check the base URL, model, API key, network and provider quota. |
-| ADB finds no device | Check the USB cable, authorization prompt and platform-tools status. |
-| Build fails | Read the build log, confirm Java/tool versions and review project changes. |
+| Java not found | Run `java -version`; check PATH. |
+| apktool missing | Confirm `tools/apktool.jar` exists. |
+| Port busy | Use `python run.py --port 9000`. |
+| Browser cannot connect | Confirm the server is running and use its displayed address. |
+| Provider test fails | Check URL, model, key, network, quota, and provider status. |
+| ADB device missing | Check cable, platform-tools, authorization, and USB debugging. |
+| Rebuild fails | Review logs, Java version, signing configuration, and project changes. |
 
-For architecture diagrams and component responsibilities, see [Architecture & Mind Map](ARCHITECTURE.md). For security boundaries, see [Security](../SECURITY.md).
+## 9. Development checks
+```bash
+python -m compileall -q run.py server tests
+python -m unittest discover -s tests -v
+python -m json.tool default_settings.json
+```
+See [Contributing](../CONTRIBUTING.md).
