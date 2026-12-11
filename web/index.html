@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APK Agent Studio</title>
+<link rel="stylesheet" href="/web/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+</head>
+<body>
+
+<!-- ======================= HEADER ======================= -->
+<header id="topbar">
+  <div class="brand">
+    <div class="brand-logo">⚡</div>
+    <div class="brand-text">
+      <span class="brand-name">APK Agent Studio</span>
+      <span class="brand-sub" id="statusLine">starting…</span>
+    </div>
+  </div>
+
+  <nav class="tabs" id="mainTabs">
+    <button class="tab active" data-view="agent" id="tabAgent">🤖 AGENT</button>
+    <button class="tab" data-view="app" id="tabApp">📱 APP</button>
+  </nav>
+
+  <div class="top-actions">
+    <div class="project-chip hidden" id="projectChip" title="Current project">
+      <span class="chip-dot"></span>
+      <span id="projectChipName">—</span>
+      <button class="chip-x" id="btnCloseProject" title="Close project">✕</button>
+    </div>
+    <button class="btn ghost" id="btnNewApk" title="Load another APK">＋ APK</button>
+    <button class="btn ghost" id="btnPhone" title="Pull an APK from your phone over USB (adb)">📱 Phone</button>
+    <button class="btn ghost hidden" id="btnCheck">🩺 Check</button>
+    <button class="btn primary hidden" id="btnBuild">🔧 Build</button>
+    <button class="btn ghost" id="btnSysCheck" title="System check">🧭</button>
+    <button class="btn ghost" id="btnTheme" title="Toggle white / dark theme">☀️</button>
+  </div>
+</header>
+
+<!-- ======================= MAIN ======================= -->
+<main id="main">
+
+  <!-- ---------- HOME / DROPZONE ---------- -->
+  <section id="viewHome" class="view">
+    <div class="hero">
+      <div class="hero-badge">FULL DECOMPILE · LIVE AI AGENT · ZERO REFUSALS</div>
+      <h1>Reverse‑engineer any APK.<br><span class="grad">Let the agent do the work.</span></h1>
+      <p class="hero-sub">Drag &amp; drop an APK (or browse). The studio runs preflight checks, decodes everything with apktool, and hands you a live AI agent with full read/write access to every file.</p>
+
+      <div id="dropzone" tabindex="0">
+        <div class="dz-icon">📥</div>
+        <div class="dz-title">Drop your <code>.apk</code> here</div>
+        <div class="dz-sub">or click to browse — we verify the file, then decompile instantly</div>
+        <div class="dz-actions">
+          <button class="btn primary big" id="btnBrowse">Browse APK…</button>
+          <button class="btn ghost big" id="btnPath">Open from path…</button>
+        </div>
+        <input type="file" id="fileInput" accept=".apk,application/vnd.android.package-archive" hidden>
+      </div>
+
+      <div class="features">
+        <div class="feat"><span>🧭</span><b>Preflight</b><i>disks · tools · network · AI</i></div>
+        <div class="feat"><span>🧬</span><b>Deep decode</b><i>apktool · manifest · smali · res</i></div>
+        <div class="feat"><span>🤖</span><b>Live agent</b><i>edits files while you watch</i></div>
+        <div class="feat"><span>🛡️</span><b>Never crashes</b><i>fallbacks on every layer</i></div>
+      </div>
+
+      <div class="recent hidden" id="recentBox">
+        <div class="recent-title">Recent projects</div>
+        <div class="recent-list" id="recentList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- AGENT VIEW ---------- -->
+  <section id="viewAgent" class="view hidden">
+    <div class="chat-col">
+      <div class="chat-head">
+        <div class="chat-title">🤖 APK Agent <span class="live-pill" id="agentLivePill">idle</span></div>
+        <div class="chat-sub" id="agentSub">Full read/write access to this project. Ask anything — it always acts.</div>
+      </div>
+      <div class="chat-log" id="chatLog">
+        <div class="msg assistant" id="welcomeMsg">
+          <div class="avatar">🤖</div>
+          <div class="bubble">
+            <b>Agent online.</b> I have full access to <span id="welcomeProject">this project</span> —
+            manifest, smali, resources, everything. Tell me what to change:
+            <div class="suggestions" id="suggestions">
+              <button class="sugg">Show app info &amp; permissions</button>
+              <button class="sugg">Scan for errors</button>
+              <button class="sugg">Rebrand: change app name to "MyApp"</button>
+              <button class="sugg">Bump version to 9.9.9</button>
+              <button class="sugg">What does this app do? Summarize it.</button>
+              <button class="sugg">Clean junk files &amp; rebuild the APK</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="chat-input">
+        <div class="input-wrap">
+          <textarea id="chatText" rows="1" placeholder="Tell the agent what to do with this APK… (Enter to send, Shift+Enter for newline)"></textarea>
+          <div class="input-btns">
+            <button class="btn stop hidden" id="btnStop">■ Stop</button>
+            <button class="btn primary" id="btnSend">Send ➤</button>
+          </div>
+        </div>
+        <div class="input-hint">Agent streams every tool call live in the right panel · fallback across providers is automatic</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- APP VIEW ---------- -->
+  <section id="viewApp" class="view hidden">
+    <div class="app-col">
+      <div class="tree-pane">
+        <div class="pane-head">
+          <span>FILES</span>
+          <button class="mini-btn" id="btnTreeRefresh" title="Refresh">⟳</button>
+        </div>
+        <div class="tree" id="fileTree"><div class="tree-empty">loading…</div></div>
+      </div>
+      <div class="editor-pane">
+        <div class="editor-head">
+          <span class="file-path" id="editorPath">Select a file</span>
+          <span class="dirty hidden" id="dirtyFlag">● unsaved</span>
+          <span class="spacer"></span>
+          <button class="mini-btn hidden" id="btnRevert">↩ revert</button>
+          <button class="mini-btn hidden" id="btnDlFile">⭳</button>
+          <button class="btn small primary hidden" id="btnSaveFile">💾 Save <kbd>Ctrl+S</kbd></button>
+        </div>
+        <div class="editor-body" id="editorBody">
+          <div class="gutter" id="gutter"></div>
+          <textarea id="editor" spellcheck="false" placeholder="Open a file from the tree…"></textarea>
+          <div class="binary-view hidden" id="binaryView"></div>
+        </div>
+        <div class="editor-status" id="editorStatus">ready</div>
+        <div class="issues-drawer hidden" id="issuesDrawer">
+          <div class="issues-head">
+            <span>🩺 CHECK RESULTS</span>
+            <button class="mini-btn" id="btnIssuesClose">✕</button>
+          </div>
+          <div class="issues-list" id="issuesList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- RIGHT SIDEBAR (shared) ---------- -->
+  <aside id="sidebar" class="hidden">
+    <div class="side-sec info-sec">
+      <div class="side-head"><span>APP INFO</span><span class="hint">double‑click to edit</span></div>
+      <div class="app-card" id="appCard">
+        <div class="app-logo-wrap">
+          <img id="appIcon" class="app-logo hidden" alt="icon">
+          <div class="app-logo fallback" id="appIconFallback">📱</div>
+        </div>
+        <div class="app-title" id="ai_appName">—</div>
+        <div class="app-pkg" id="ai_package">—</div>
+      </div>
+      <div class="info-rows" id="infoRows">
+        <div class="irow" data-field="appName"><span class="k">App name</span><span class="v" id="ai_appName2">—</span></div>
+        <div class="irow" data-field="versionName"><span class="k">Version</span><span class="v" id="ai_versionName">—</span></div>
+        <div class="irow" data-field="versionCode"><span class="k">Version code</span><span class="v" id="ai_versionCode">—</span></div>
+        <div class="irow" data-field="package"><span class="k">Package</span><span class="v mono" id="ai_package2">—</span></div>
+        <div class="irow static"><span class="k">Min SDK</span><span class="v" id="ai_minSdk">—</span></div>
+        <div class="irow static"><span class="k">Target SDK</span><span class="v" id="ai_targetSdk">—</span></div>
+        <div class="irow static"><span class="k">Permissions</span><span class="v" id="ai_perms">—</span></div>
+        <div class="irow static"><span class="k">Components</span><span class="v" id="ai_comp">—</span></div>
+        <div class="irow static"><span class="k">Smali files</span><span class="v" id="ai_smali">—</span></div>
+        <div class="irow static"><span class="k">Original APK</span><span class="v" id="ai_apk">—</span></div>
+        <div class="irow static"><span class="k">Project size</span><span class="v" id="ai_size">—</span></div>
+      </div>
+      <div class="perm-box hidden" id="permBox">
+        <div class="side-head"><span>PERMISSIONS</span></div>
+        <div class="perm-list" id="permList"></div>
+      </div>
+    </div>
+
+    <div class="side-sec plan-sec hidden" id="planSec">
+      <div class="side-head"><span>🧭 MISSION PLAN</span><span class="hint" id="planMeta"></span></div>
+      <div class="plan-list" id="planList"></div>
+    </div>
+
+    <div class="side-sec activity-sec">
+      <div class="side-head">
+        <span>LIVE ACTIVITY</span>
+        <button class="mini-btn" id="btnClearActivity" title="Clear">clear</button>
+      </div>
+      <div class="activity-log" id="activityLog"></div>
+    </div>
+  </aside>
+</main>
+
+<!-- ======================= GEAR (bottom-right) ======================= -->
+<button id="gearBtn" title="Settings — AI providers">⚙</button>
+
+<!-- ======================= MODALS ======================= -->
+<div class="overlay hidden" id="overlay">
+
+  <!-- System check -->
+  <div class="modal hidden" id="modalSys">
+    <div class="modal-head">
+      <span>🧭 System Check</span>
+      <button class="mini-btn" data-close>✕</button>
+    </div>
+    <div class="modal-body" id="sysBody"><div class="spinner"></div> Scanning disks, tools, network…</div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="btnSysRerun">↻ Re-run</button>
+      <button class="btn ghost" id="btnSysFix">🛠 Auto-fix</button>
+      <button class="btn primary" data-close>Continue</button>
+    </div>
+  </div>
+
+  <!-- Pull from phone (adb) -->
+  <div class="modal hidden" id="modalPhone">
+    <div class="modal-head">
+      <span>📱 Pull from phone (USB debugging)</span>
+      <button class="mini-btn" data-close>✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="phoneStatus" class="phone-status">checking adb &amp; device…</div>
+      <div class="phone-row">
+        <input id="phoneFilter" class="phone-filter" placeholder="filter apps (e.g. chess, game)…" />
+        <button class="btn ghost" id="btnPhoneList">🔄 List apps</button>
+      </div>
+      <select id="phonePackages" class="phone-list" size="10"></select>
+      <div class="phone-hint">Connect the phone with USB cable · keep USB debugging ON · tap “Allow” on the phone if asked.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="btnPhoneRefresh">⟳ Device status</button>
+      <button class="btn primary" id="btnPhonePull">⬇ Pull selected &amp; open</button>
+    </div>
+  </div>
+
+  <!-- Settings -->
+  <div class="modal wide hidden" id="modalSettings">
+    <div class="modal-head">
+      <span>⚙ Settings — AI Providers</span>
+      <button class="mini-btn" data-close>✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="set-row">
+        <label class="switch"><input type="checkbox" id="setFallback"><span></span>
+          Automatic <b>fallback</b> — if a provider fails, try the next one</label>
+      </div>
+      <div class="set-row sign-row" id="signingRow">
+        <span class="sign-badge">✍️</span>
+        <span id="signingText">Signed by: Reverse APK Studio (stable)</span>
+      </div>
+      <div class="provider-list" id="providerList"></div>
+      <div class="set-note">Add any OpenAI‑compatible endpoint (OpenAI, Groq, Together, Ollama, LM Studio, OpenRouter, vLLM…), Google Gemini, or your custom gateway. Empty API key field = keep existing key.</div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="btnAddProvider">＋ Add provider</button>
+      <button class="btn ghost" id="btnSettingsTest">⚡ Test active</button>
+      <button class="btn primary" id="btnSettingsSave">Save settings</button>
+    </div>
+  </div>
+
+  <!-- Path picker -->
+  <div class="modal hidden" id="modalPath">
+    <div class="modal-head">
+      <span>📂 Open APK from path</span>
+      <button class="mini-btn" data-close>✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="muted">Enter the full path of an APK file on this machine.</p>
+      <input class="text-input" id="pathInput" placeholder="C:\Users\you\app.apk  or  /home/you/app.apk">
+      <div class="muted small" id="pathErr"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" data-close>Cancel</button>
+      <button class="btn primary" id="btnPathOpen">Open</button>
+    </div>
+  </div>
+
+  <!-- Generic confirm -->
+  <div class="modal hidden" id="modalConfirm">
+    <div class="modal-head"><span id="confirmTitle">Confirm</span><button class="mini-btn" data-close>✕</button></div>
+    <div class="modal-body" id="confirmBody"></div>
+    <div class="modal-foot">
+      <button class="btn ghost" data-close>Cancel</button>
+      <button class="btn primary" id="btnConfirmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+<div id="busyBar" class="hidden"><div class="spinner"></div><span id="busyText">working…</span></div>
+
+<script src="/web/app.js"></script>
+</body>
+</html>

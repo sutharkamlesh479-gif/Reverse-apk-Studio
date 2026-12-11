@@ -1,17 +1,17 @@
 # Reverse APK Studio
 
-A local workspace for inspecting and modifying Android APK projects that you own or are explicitly authorized to analyze. It combines an agent chat, decoded-project browser/editor, static checks, and an APK rebuild workflow in a browser-based interface served from your computer.
+A local desktop-friendly workspace for inspecting and modifying Android APK projects you own or are authorized to analyze. It combines an agent chat, decoded-project browser/editor, static checks, and APK rebuild workflow in a browser-based interface served from your computer.
 
-> **Use responsibly:** Only inspect, modify, or redistribute applications when you have permission. Review all generated changes before installing or distributing an APK. This project is provided as-is.
+> **Use responsibly:** Only inspect, modify, or redistribute applications for which you have permission. This project is provided as-is; review all generated changes before installing or distributing an APK.
 
 ## Features
 
-- Agent workspace with an activity feed.
-- Decoded APK browser for project files and resources.
-- Static checks for manifests, resources, and decoded code.
-- APK rebuild workflow with configurable signing.
-- Optional AI provider configuration using credentials supplied locally by the user.
-- Optional Android Debug Bridge support for authorized devices.
+- **Agent workspace:** interact with the project assistant and view its activity feed.
+- **Decoded APK browser:** import an APK, browse decoded files, and edit project text/resources.
+- **Project checks:** run static checks on manifest, resources, and decoded code.
+- **Build workflow:** rebuild and sign an APK after reviewing changes and configuring a signing identity.
+- **Provider settings:** configure supported OpenAI-compatible or Google AI endpoints with your own API keys. Provider credentials are not included in this repository.
+- **Optional Android device support:** the bundled Android Debug Bridge tools can communicate with a device when USB debugging is enabled and the device is authorized.
 
 ## Requirements
 
@@ -19,66 +19,78 @@ A local workspace for inspecting and modifying Android APK projects that you own
 - Java 8 or newer (required by apktool)
 - Windows, macOS, or Linux
 
+The `tools/` directory contains the APK tooling used by the application.
+
 ## Quick start
 
 ### Windows
 
-Install Python and Java, then run:
+1. Install Python and Java.
+2. Open this folder in File Explorer.
+3. Double-click `run.bat`, or run:
 
 ```powershell
-python -m pip install -r requirements.txt
 python run.py
 ```
-
-Or double-click `run.bat`.
 
 ### macOS / Linux
 
 ```bash
-python3 -m pip install -r requirements.txt
 chmod +x run.sh
 ./run.sh
 ```
 
-The application normally opens at **http://127.0.0.1:8765**. To select a different port:
+The application normally opens at **http://127.0.0.1:8765**. To choose another port or suppress automatic browser launch:
 
 ```bash
 python run.py --port 9000 --no-browser
 ```
 
+Install dependencies manually if needed:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
 ## Configure an AI provider
 
-Open Settings in the application, add or select a provider, and enter your own API key and model details. Provider credentials are intentionally blank and providers are disabled in the public defaults. Never commit API keys or tokens.
+1. Start the application and open Settings (gear icon).
+2. Add or select a provider.
+3. Enter the provider's API key and model details.
+4. Test the connection, then save.
+
+All providers are disabled by default in the public repository. Keep API keys in the application's local settings only; never commit them.
 
 ## APK signing
 
-No private keystore or signing password should be committed. Configure a keystore that you control and keep it outside version control.
+No private keystore or signing password is distributed in this repository. Configure a keystore you control before using signed-build features. Keep the keystore and its passwords outside version control.
 
 ## Project layout
 
 ```text
-server/                 Flask API, agent, APK operations and checks
-server/ai_system/       Planning, analysis and build-support modules
-web/                    Browser UI assets
-tools/                  APK tools and optional ADB binaries
-default_settings.json   Credential-free defaults
-requirements.txt
-run.py
-run.bat
-run.sh
+Reverse-APK-STUDIO/
+├── server/                 # Flask API, agent, APK operations and checks
+│   └── ai_system/          # Planning, analysis and build-support modules
+├── web/                    # Browser UI assets
+├── tools/                  # APK tools and optional ADB binaries
+├── default_settings.json   # Safe, credential-free defaults
+├── requirements.txt
+├── run.py
+├── run.bat
+└── run.sh
 ```
 
 ## Data and privacy
 
-Runtime projects, uploads, logs, and local settings should remain under `data/` and are excluded from Git. Review every file before publishing. Do not upload APKs, decoded app contents, API keys, tokens, passwords, signing files, or personal data unless you have deliberately reviewed and approved their publication.
+Runtime projects, uploads, logs, and local settings are stored under `data/` and are excluded from Git. Do not upload APKs, decoded app contents, API keys, tokens, passwords, signing files, or personal data unless you have reviewed and intentionally chosen to publish them.
 
 ## Troubleshooting
 
 - **Python dependency errors:** run `python -m pip install -r requirements.txt`.
-- **Java / apktool errors:** verify that `java -version` works.
-- **Provider errors:** check the endpoint, model name, API key, and provider account limits.
-- **Port already in use:** try `python run.py --port 9000`.
+- **Java / apktool errors:** verify that `java -version` works in your terminal.
+- **Provider errors:** check the endpoint, model name, API key, and provider account limits in Settings.
+- **Port already in use:** start with `python run.py --port 9000`.
 
 ## License
 
-No license file is included. Unless a license is added, the source remains subject to default copyright; do not assume permission to reuse or redistribute it.
+No license file is currently included. Unless a license is added, the source remains subject to its default copyright; do not assume permission to redistribute or reuse it.
