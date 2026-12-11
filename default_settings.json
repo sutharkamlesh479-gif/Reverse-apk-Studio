@@ -1,0 +1,83 @@
+{
+  "first_run": true,
+  "fallback_enabled": true,
+  "active_provider": "nvidia",
+  "providers": [
+    {
+      "id": "nvidia",
+      "label": "NVIDIA (preset)",
+      "type": "openai",
+      "enabled": false,
+      "base_url": "https://integrate.api.nvidia.com/v1",
+      "api_key": "",
+      "model": "minimaxai/minimax-m3.1-flash",
+      "max_tokens": 16384,
+      "temperature": 1,
+      "top_p": 0.95,
+      "seed": 0,
+      "stream": true
+    },
+    {
+      "id": "openai",
+      "label": "OpenAI",
+      "type": "openai",
+      "enabled": false,
+      "base_url": "https://api.openai.com/v1",
+      "api_key": "",
+      "model": "gpt-4o-mini",
+      "max_tokens": 4096,
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "seed": null,
+      "stream": true
+    },
+    {
+      "id": "google",
+      "label": "Google Gemini (backup)",
+      "type": "google",
+      "enabled": false,
+      "base_url": "https://generativelanguage.googleapis.com/v1beta",
+      "api_key": "",
+      "model": "gemini-3.5-flash-lite",
+      "max_tokens": 8192,
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "seed": null,
+      "stream": true
+    },
+    {
+      "id": "deploy",
+      "label": "Deploy (DeepSeek)",
+      "type": "openai",
+      "enabled": false,
+      "base_url": "https://api-cdn.deploy.com/api/v1",
+      "api_key": "",
+      "model": "deepseek-ai/deepseek-v4.1-flash-1017",
+      "max_tokens": 16384,
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "seed": null,
+      "stream": true
+    },
+    {
+      "id": "custom",
+      "label": "Custom (OpenAI-compatible)",
+      "type": "openai",
+      "enabled": false,
+      "base_url": "http://localhost:1234/v1",
+      "api_key": "",
+      "model": "",
+      "max_tokens": 4096,
+      "temperature": 0.7,
+      "top_p": 0.95,
+      "seed": null,
+      "stream": true
+    }
+  ],
+  "signing": {
+    "mode": "user-configured",
+    "alias": "",
+    "storepass": "",
+    "keypass": ""
+  }
+}
