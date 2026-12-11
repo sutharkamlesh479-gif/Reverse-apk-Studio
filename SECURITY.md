@@ -1,36 +1,32 @@
-# Security Notes
+# Security Policy
 
-Reverse APK Studio is a local development utility, not a hardened multi-user service. Use it only with APKs and devices you own or are explicitly authorized to assess.
+## Scope
+This policy covers issues in Reverse APK Studio itself, including local API exposure, project path handling, upload/decode boundaries, disclosure of local settings, unsafe UI rendering, and unintended exposure of the local service.
 
-## Important deployment boundary
-
-- The launcher defaults to `127.0.0.1`, which limits access to the local machine.
-- The launcher also accepts a custom `--host`. Do not bind to `0.0.0.0` or another network interface on an untrusted network.
-- The current application should be treated as a single-user local tool. Do not assume that its HTTP API is protected by user authentication.
-- Do not expose the Flask development server directly to the public internet.
-
-## Secrets and local data
-
-- Keep provider API keys, signing keystores and signing passwords out of Git.
-- Local settings are stored below `data/`; protect this directory and your operating-system account.
-- Do not share logs or project folders without checking them for API keys, personal information and proprietary application data.
-- Rotate any credential that was accidentally committed or shared. Removing it from a later commit does not invalidate the exposed credential.
-
-## Untrusted APKs
-
-- Treat imported APKs, decoded resources and embedded files as untrusted.
-- Prefer a dedicated, up-to-date machine or isolated environment for unknown samples.
-- Keep Java and bundled tools current, and obtain tooling from trusted upstream sources.
-- Do not install or execute an unknown APK merely because it decoded or rebuilt successfully.
-
-## AI provider privacy
-
-When the agent uses a configured remote provider, prompts and relevant project excerpts may be sent to that provider. Review its privacy, retention and training policies before using it with sensitive or third-party code.
-
-## Responsible use
-
-Only inspect, modify, sign, test or redistribute software when you have the legal right and appropriate authorization. Review generated changes and test outputs yourself; automated checks are not a security certification.
+This repository is an experimental local utility, not a hardened multi-user service or malware sandbox.
 
 ## Reporting a vulnerability
+Do not publish API keys, signing material, private APKs, personal data, device identifiers, or a working exploit in a public issue.
 
-Do not publish API keys, signing material, personal data or a working exploit in an issue. Until a private security contact is configured for this repository, report only a high-level description and request a private channel before sharing sensitive details.
+If GitHub private vulnerability reporting is enabled, use it. Otherwise, open a minimal issue requesting a private reporting channel. Share technical details only after a private channel is established.
+
+Include where possible:
+- Affected commit or version.
+- Operating system and Python/Java versions.
+- Impact and affected component.
+- Reproducible steps using synthetic or non-sensitive input.
+- Relevant logs with secrets and personal information removed.
+
+Please allow reasonable time to investigate before public disclosure.
+
+## Security expectations
+- Use only APKs and Android devices you own or are authorized to assess.
+- Keep the Flask service bound to localhost unless the deployment has been independently secured.
+- Do not expose the development server directly to the public internet.
+- Keep provider keys, signing passwords, keystores, and local settings out of source control.
+- Treat imported APKs, decoded content, model responses, and ADB output as untrusted.
+- Review AI-generated edits and build outputs before use.
+- Do not interpret static checks or successful builds as proof of safety.
+
+## Known limitations
+The application does not claim production-grade authentication, multi-user isolation, comprehensive APK sandboxing, complete security analysis, or guaranteed compatibility. See [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
