@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>APK Agent Studio</title>
+<title>Reverse APK Studio</title>
 <link rel="stylesheet" href="/web/style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
 </head>
@@ -14,7 +14,7 @@
   <div class="brand">
     <div class="brand-logo">⚡</div>
     <div class="brand-text">
-      <span class="brand-name">APK Agent Studio</span>
+      <span class="brand-name">Reverse APK Studio</span>
       <span class="brand-sub" id="statusLine">starting…</span>
     </div>
   </div>
@@ -45,9 +45,9 @@
   <!-- ---------- HOME / DROPZONE ---------- -->
   <section id="viewHome" class="view">
     <div class="hero">
-      <div class="hero-badge">FULL DECOMPILE · LIVE AI AGENT · ZERO REFUSALS</div>
-      <h1>Reverse‑engineer any APK.<br><span class="grad">Let the agent do the work.</span></h1>
-      <p class="hero-sub">Drag &amp; drop an APK (or browse). The studio runs preflight checks, decodes everything with apktool, and hands you a live AI agent with full read/write access to every file.</p>
+      <div class="hero-badge">APK INSPECTION · LIVE AGENT · REVIEW-FIRST WORKFLOW</div>
+      <h1>Inspect Android APK projects.<br><span class="grad">Understand every change.</span></h1>
+      <p class="hero-sub">Import an APK you own or are authorized to assess. Run preflight checks, decode it with apktool, inspect project files, and review agent-assisted changes before rebuilding.</p>
 
       <div id="dropzone" tabindex="0">
         <div class="dz-icon">📥</div>
@@ -64,7 +64,7 @@
         <div class="feat"><span>🧭</span><b>Preflight</b><i>disks · tools · network · AI</i></div>
         <div class="feat"><span>🧬</span><b>Deep decode</b><i>apktool · manifest · smali · res</i></div>
         <div class="feat"><span>🤖</span><b>Live agent</b><i>edits files while you watch</i></div>
-        <div class="feat"><span>🛡️</span><b>Never crashes</b><i>fallbacks on every layer</i></div>
+        <div class="feat"><span>🛡️</span><b>Validation</b><i>preflight · checks · build feedback</i></div>
       </div>
 
       <div class="recent hidden" id="recentBox">
@@ -79,14 +79,13 @@
     <div class="chat-col">
       <div class="chat-head">
         <div class="chat-title">🤖 APK Agent <span class="live-pill" id="agentLivePill">idle</span></div>
-        <div class="chat-sub" id="agentSub">Full read/write access to this project. Ask anything — it always acts.</div>
+        <div class="chat-sub" id="agentSub">Ask for an explanation, project review, or a change. Review proposed edits before rebuilding.</div>
       </div>
       <div class="chat-log" id="chatLog">
         <div class="msg assistant" id="welcomeMsg">
           <div class="avatar">🤖</div>
           <div class="bubble">
-            <b>Agent online.</b> I have full access to <span id="welcomeProject">this project</span> —
-            manifest, smali, resources, everything. Tell me what to change:
+            <b>Agent online.</b> I can help you inspect <span id="welcomeProject">this project</span>, explain its structure, and review authorized changes to its manifest, resources, and decoded files:
             <div class="suggestions" id="suggestions">
               <button class="sugg">Show app info &amp; permissions</button>
               <button class="sugg">Scan for errors</button>
@@ -106,7 +105,7 @@
             <button class="btn primary" id="btnSend">Send ➤</button>
           </div>
         </div>
-        <div class="input-hint">Agent streams every tool call live in the right panel · fallback across providers is automatic</div>
+        <div class="input-hint">Follow agent progress and operation results in the activity panel · provider fallback depends on your settings</div>
       </div>
     </div>
   </section>
