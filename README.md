@@ -1,128 +1,257 @@
-# Reverse APK Studio
+<!-- Reverse APK Studio | Project Overview -->
+<div align="center">
 
-**A local workspace for authorized Android APK inspection, project review, and rebuild workflows.**
+# 🧩 Reverse APK Studio
 
-Reverse APK Studio combines a browser-based project workspace with a Python/Flask service, APK tooling, optional Android Debug Bridge support, and configurable AI-provider integrations.
+### ANDROID APK INSPECTION · PROJECT ANALYSIS · REVIEWED REBUILD WORKFLOWS
 
-> **Responsible use:** Work only with APKs and devices you own or are explicitly authorized to assess. Review every proposed change and build result before testing or distributing an APK.
+**A local browser-based workspace for inspecting and understanding Android application packages.**
 
-## At a glance
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux%20%7C%20macOS-5865F2?style=for-the-badge)](#requirements)
+[![Status](https://img.shields.io/badge/Status-Experimental-orange?style=for-the-badge)](#project-status)
+[![CI](https://github.com/sutharkamlesh479-gif/Reverse-apk-Studio/actions/workflows/python-checks.yml/badge.svg)](https://github.com/sutharkamlesh479-gif/Reverse-apk-Studio/actions/workflows/python-checks.yml)
 
-- **Inspect:** decode APKs and review app metadata, manifests, resources and project files.
-- **Understand:** use the agent workspace and live activity stream to explore a decoded project.
-- **Edit:** review and modify supported project files in the browser.
-- **Validate:** run available project checks and inspect operation logs.
-- **Rebuild:** orchestrate APK rebuild and signing with locally configured tools.
-- **Extend:** configure supported AI providers and optional ADB device support.
+*Created and developed by **Kamlesh Suthar***
 
-## Architecture
+[Getting Started](#getting-started) · [Architecture](docs/ARCHITECTURE.md) · [Security](SECURITY.md) · [Workflows](docs/WORKFLOWS.md)
+
+</div>
+
+---
+
+## ◈ Project overview
+
+Reverse APK Studio combines a Python/Flask service, a browser-based workspace, Android APK command-line tooling, optional ADB device support, and configurable AI-provider integrations.
+
+It is intended for **authorized inspection and modification** of Android APKs. The application can decode a selected package, expose its project files for review, assist with analysis and edits, run available checks, and orchestrate a rebuild/signing workflow.
+
+> [!IMPORTANT]
+> Use this project only with applications and devices you own or have explicit permission to assess. An APK decoding successfully does not establish that it is safe, and a successful rebuild does not guarantee compatibility or crash-free behavior. Review every change before testing or distributing an output.
+
+## ◈ Explore the workspace
+
+| Area | Capabilities |
+|---|---|
+| **APK workspace** | Import an APK, decode it, browse project files and inspect package metadata. |
+| **Agent workspace** | Ask for explanations, project analysis, and assistance with authorized changes. |
+| **Editor** | Inspect and edit supported text files in the decoded project. |
+| **Validation** | Run available project checks and review diagnostic output. |
+| **Build pipeline** | Rebuild and sign a project using locally configured Android tooling. |
+| **Device support** | Optionally detect an authorized Android device and retrieve selected installed packages through ADB. |
+| **Provider settings** | Configure supported Google or OpenAI-compatible AI endpoints. |
+
+## ◈ System architecture
+
+```mermaid
+flowchart TB
+    U["👤 User"] --> UI["🌐 Browser workspace"]
+    UI <-->|"HTTP API · Server-Sent Events"| API["🐍 Flask application"]
+    API --> APK["APK project operations"]
+    API --> AG["Agent runtime"]
+    API --> PRE["Preflight checks"]
+    API --> SET["Local settings"]
+    API --> DEV["Optional ADB integration"]
+    AG --> PLAN["Planning · analysis · verification modules"]
+    AG <-->|"Configured API requests"| LLM["External AI provider"]
+    APK --> DEC["apktool decode / inspect"]
+    APK --> BUILD["Rebuild / signing"]
+    DEV --> ADB["Android Debug Bridge"]
+    DEC --> WS[("Local data workspace")]
+    BUILD --> WS
+    SET --> WS
+```
+
+The full mind map, component map, request lifecycle, and data boundaries are documented in **[Architecture](docs/ARCHITECTURE.md)**.
+
+## ◈ Main workflow
 
 ```mermaid
 flowchart LR
-  User --> Browser[Browser workspace]
-  Browser <-->|HTTP + SSE| Flask[Local Flask service]
-  Flask --> Agent[Agent and analysis]
-  Flask --> APKOps[APK operations]
-  Flask --> Settings[Local settings]
-  Agent --> Providers[Configured AI provider]
-  APKOps --> Tooling[apktool and signer]
-  APKOps --> Workspace[(Local data workspace)]
-  Settings --> Workspace
+    A["Select authorized APK"] --> B["Preflight checks"]
+    B --> C["Decode with apktool"]
+    C --> D["Browse and inspect"]
+    D --> E["Plan / review requested edits"]
+    E --> F["Apply approved project changes"]
+    F --> G["Run available checks"]
+    G --> H["Rebuild and sign"]
+    H --> I["Review output and test separately"]
 ```
 
-See [Architecture & Mind Map](docs/ARCHITECTURE.md) for the full component map, sequence diagram and module responsibilities.
+## ◈ Technology stack
 
-## Requirements
+| Layer | Technology |
+|---|---|
+| Backend | Python, Flask, Requests |
+| Frontend | HTML, CSS, JavaScript |
+| APK decoding / rebuilding | Java, apktool |
+| APK signing | uber-apk-signer |
+| Android device integration | Android Debug Bridge (ADB) |
+| AI integration | Google Gemini and OpenAI-compatible endpoints |
+| Live activity | HTTP API and Server-Sent Events |
 
-- Python 3.9 or newer
-- Java 8 or newer (used by apktool)
-- Windows, macOS or Linux
+## ◈ Repository structure
 
-The repository includes the APK tooling under `tools/`. Provider API keys and private signing material are not included.
+```text
+Reverse-apk-Studio/
+├── docs/
+│   ├── ARCHITECTURE.md       # Mind map, system design and data flow
+│   ├── THREAT_MODEL.md       # Assets, trust boundaries and limitations
+│   └── WORKFLOWS.md          # Setup, usage and troubleshooting
+├── server/
+│   ├── ai_system/            # Planning, analysis, checks and reports
+│   ├── activity.py           # Live activity/event bus
+│   ├── agent.py              # Agent run orchestration
+│   ├── apk_ops.py            # Decode, inspect, edit, check and build
+│   ├── app.py                # Flask routes and SSE endpoint
+│   ├── phone.py              # Optional ADB integration
+│   ├── preflight.py          # Host and tool checks
+│   ├── providers.py          # AI provider adapters
+│   ├── settings_store.py     # Local settings persistence
+│   └── util.py               # Shared helpers and path utilities
+├── tests/                    # Automated smoke and utility tests
+├── tools/                    # apktool, signer and bundled Windows ADB
+├── web/                      # Browser UI, styles and client behavior
+├── .github/workflows/        # GitHub Actions checks
+├── default_settings.json     # Credential-free provider defaults
+├── requirements.txt
+├── run.py
+├── run.bat
+├── run.sh
+├── SECURITY.md
+├── CONTRIBUTING.md
+└── CHANGELOG.md
+```
 
-## Quick start
+## ◈ Getting started
+
+### Requirements
+
+- Python 3.10 or newer.
+- Java 8 or newer available on PATH.
+- Windows, Linux, or macOS.
+- ADB is optional. The repository bundles Windows ADB support; on other platforms, install Android Platform Tools separately if you need device integration.
+- Internet access is needed only for installing dependencies or using a remote AI provider.
 
 ### Windows
 
 1. Install Python and Java.
-2. Open the repository folder.
-3. Run `run.bat`, or use:
+2. Download or clone this repository.
+3. Open the repository folder.
+4. Run `run.bat`, or start it manually:
 
-   ```powershell
-   python run.py
-   ```
+```powershell
+python run.py
+```
 
-### macOS / Linux
+### Linux / macOS
 
 ```bash
 chmod +x run.sh
 ./run.sh
 ```
 
-The app normally opens at **http://127.0.0.1:8765**.
+### Manual dependency installation
 
-Useful launcher options:
+```bash
+python -m pip install -r requirements.txt
+python run.py
+```
+
+The launcher defaults to **http://127.0.0.1:8765** and opens the browser automatically.
+
+Useful options:
 
 ```bash
 python run.py --port 9000 --no-browser
 ```
 
-Install dependencies manually if required:
+For the complete setup and operating guide, see **[Workflows](docs/WORKFLOWS.md)**.
+
+## ◈ AI provider configuration
+
+1. Start the application and open **Settings**.
+2. Select a provider or enter a compatible endpoint.
+3. Add your own API key and model configuration.
+4. Test the provider connection before saving.
+
+Provider integrations are optional. When a remote provider is enabled, prompts and relevant project excerpts may be transmitted to that provider. Review its privacy and retention terms before sending sensitive or proprietary content.
+
+**Never commit API keys, signing keystores, signing passwords, or private configuration files.** Local runtime data is stored under `data/` and is excluded from Git.
+
+## ◈ Security and responsible use
+
+- Work only with APKs and devices you are authorized to inspect or modify.
+- Treat imported APKs and decoded files as untrusted input.
+- Keep the local server bound to `127.0.0.1` unless you have independently secured the deployment.
+- The Flask service is a local single-user utility; do not expose it directly to the public internet.
+- Review AI-suggested changes and build output before using them.
+- Do not interpret automated checks as a security certification or proof that an APK is safe.
+
+Read the **[Security Policy](SECURITY.md)** and **[Threat Model](docs/THREAT_MODEL.md)** before using unknown samples or changing network exposure.
+
+## ◈ Development and quality checks
+
+Install runtime dependencies:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-For the complete step-by-step workflow, see [Workflows & User Guide](docs/WORKFLOWS.md).
+Run the automated checks:
 
-## Configure an AI provider
-
-1. Start the application and open Settings.
-2. Select a provider or configure a compatible endpoint.
-3. Enter your own API key and model details.
-4. Test the connection, then save.
-
-Providers are disabled by default in the public configuration. Keep credentials in local settings only. When remote AI is enabled, relevant prompts and project excerpts may be sent to the selected provider.
-
-## APK signing
-
-No private keystore or signing password is distributed in this repository. Configure a signing identity you control and keep its keystore and passwords outside version control.
-
-## Repository layout
-
-```text
-.
-├── docs/
-│   ├── ARCHITECTURE.md       # Component map, mind map and sequence diagrams
-│   └── WORKFLOWS.md          # Setup and usage guide
-├── server/
-│   ├── ai_system/            # Agent planning and analysis modules
-│   ├── app.py                # Flask API and event stream
-│   ├── apk_ops.py            # Decode, inspect, edit, check and build
-│   ├── agent.py              # Agent orchestration
-│   ├── providers.py          # AI provider adapters
-│   └── preflight.py          # Host/tool checks
-├── tools/                    # APK tooling and optional ADB binaries
-├── web/                      # Browser UI
-├── default_settings.json     # Credential-free defaults
-├── requirements.txt
-├── run.py
-├── run.bat
-└── run.sh
+```bash
+python -m compileall -q run.py server tests
+python -m unittest discover -s tests -v
+python -m json.tool default_settings.json
 ```
 
-## Data and privacy
+GitHub Actions runs the same syntax, smoke-test, and JSON validation checks on pushes and pull requests. Passing these checks does not establish APK compatibility, agent correctness, or security.
 
-Runtime uploads, decoded projects, logs and local settings are stored under `data/` and are excluded from Git. Review files before sharing them; APKs and decoded project contents may contain proprietary code, personal data or embedded secrets.
+See **[Contributing](CONTRIBUTING.md)** for change and test expectations.
 
-## Security
+## ◈ Project status
 
-This is a local development utility, not a hardened multi-user service. Keep it bound to localhost unless you have independently secured the deployment. Read [SECURITY.md](SECURITY.md) before changing the bind address or handling unknown APKs.
+This repository is an experimental development project. The local application, core modules, and documentation are present, but comprehensive real-device compatibility testing, security hardening, and broad automated coverage remain ongoing work.
 
-## Project status
+### Roadmap
 
-The repository currently provides a working local application structure, but this documentation does not claim production hardening, comprehensive automated test coverage or compatibility with every APK. Verify behavior in your own environment.
+- [x] Local Flask application and browser workspace
+- [x] APK decode, project browsing, editing, checks, and rebuild orchestration
+- [x] Agent planning and live activity updates
+- [x] Configurable AI provider adapters
+- [x] Optional ADB device integration
+- [x] Initial architecture, workflow, and security documentation
+- [x] Baseline CI and smoke tests
+- [ ] Expand unit and integration test coverage
+- [ ] Add controlled real-device compatibility checks
+- [ ] Review and harden local API trust boundaries
+- [ ] Improve provider error handling and configuration validation
+- [ ] Document supported Android and tool-version matrix
 
-## License
+Roadmap items are plans, not claims that the work is already complete.
 
-No license file is currently included. Until a license is added, do not assume permission to redistribute or reuse this source code.
+## ◈ Documentation
+
+| Resource | Description |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | System mind map, modules, lifecycle and data flow |
+| [Workflows](docs/WORKFLOWS.md) | Installation, APK workflow, provider setup and troubleshooting |
+| [Threat Model](docs/THREAT_MODEL.md) | Assets, trust boundaries, threats and known limits |
+| [Security Policy](SECURITY.md) | Safe operation and vulnerability reporting |
+| [Contributing](CONTRIBUTING.md) | Development workflow and quality expectations |
+| [Changelog](CHANGELOG.md) | Project history |
+
+## ◈ License
+
+No license file is currently included. Unless and until a license is added, no permission to redistribute or reuse this repository's code should be assumed.
+
+---
+
+<div align="center">
+
+**Reverse APK Studio — Inspect carefully. Understand deeply. Rebuild responsibly.**
+
+Created and developed by **Kamlesh Suthar**
+
+</div>
